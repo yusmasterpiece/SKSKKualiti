@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Pengisian Markah - SK Seri Kepong</title>
+    <!-- Tailwind CSS CDN untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 2rem auto;
+            background: #ffffff;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h1, h2, h3 {
+            color: #1f2937;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .header h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+        }
+        .header p {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        .section {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            background-color: #f9fafb;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #4b5563;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+        }
+        .add-button {
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .add-button:hover {
+            background-color: #2563eb;
+        }
+        .rubric-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        .rubric-table th, .rubric-table td {
+            border: 1px solid #d1d5db;
+            padding: 0.75rem;
+            text-align: left;
+            vertical-align: top;
+        }
+        .rubric-table th {
+            background-color: #e5e7eb;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .score-input {
+            width: 50px;
+        }
+        .button-group {
+            text-align: center;
+            margin-top: 2rem;
+        }
+        .button-group button {
+            padding: 0.75rem 1.5rem;
+            margin: 0 0.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out;
+        }
+        .button-group button:hover {
+            transform: translateY(-2px);
+        }
+        .btn-save {
+            background-color: #10b981;
+            color: white;
+        }
+        .btn-pdf {
+            background-color: #ef4444;
+            color: white;
+        }
+        .btn-graph {
+            background-color: #f97316;
+            color: white;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 400px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>SEKOLAH KEBANGSAAN SERI KEPONG</h1>
+        <p>KUALA LUMPUR</p>
+    </div>
+
+    <h2 class="text-2xl font-semibold text-center mb-4">Aplikasi Pengisian Markah</h2>
+    <hr class="mb-6">
+
+    <!-- BAHAGIAN MAKLUMAT GURU -->
+    <div class="section">
+        <h3 class="text-xl font-semibold mb-4">Maklumat Guru</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-group">
+                <label for="tahun">Tahun Pengisian:</label>
+                <select id="tahun" class="w-full">
+                    <!-- Pilihan Tahun dari 2025-2040 -->
+                    <script>
+                        const currentYear = new Date().getFullYear();
+                        for (let i = 2025; i <= 2040; i++) {
+                            document.write(`<option value="${i}" ${i === currentYear ? 'selected' : ''}>${i}</option>`);
+                        }
+                    </script>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="fasa">Fasa:</label>
+                <select id="fasa" class="w-full">
+                    <option value="Kendiri">Kendiri</option>
+                    <option value="Fasa 1">Fasa 1</option>
+                    <option value="Fasa 2">Fasa 2</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tarikh">Tarikh Pengisian:</label>
+                <input type="date" id="tarikh" class="w-full">
+            </div>
+            <div class="form-group relative">
+                <label for="namaGuru">Nama Guru:</label>
+                <input type="text" id="namaGuruInput" class="w-full" placeholder="SILA PILIH NAMA GURU" readonly>
+                <button class="add-button absolute right-2 top-8" onclick="showModal('namaGuru')">+</button>
+                <select id="namaGuruDropdown" class="w-full mt-2" onchange="document.getElementById('namaGuruInput').value = this.value"></select>
+            </div>
+            <div class="form-group">
+                <label for="noKP">No Kad Pengenalan:</label>
+                <input type="text" id="noKP" class="w-full" placeholder="Contoh: 900101145050" pattern="[0-9]{12}" title="Sila masukkan 12 digit tanpa sengkang">
+            </div>
+            <div class="form-group relative">
+                <label for="kelas">Kelas:</label>
+                <input type="text" id="kelasInput" class="w-full" placeholder="SILA PILIH KELAS" readonly>
+                <button class="add-button absolute right-2 top-8" onclick="showModal('kelas')">+</button>
+                <select id="kelasDropdown" class="w-full mt-2" onchange="document.getElementById('kelasInput').value = this.value"></select>
+            </div>
+            <div class="form-group relative">
+                <label for="mataPelajaran">Mata Pelajaran:</label>
+                <input type="text" id="mataPelajaranInput" class="w-full" placeholder="SILA PILIH MATA PELAJARAN" readonly>
+                <button class="add-button absolute right-2 top-8" onclick="showModal('mataPelajaran')">+</button>
+                <select id="mataPelajaranDropdown" class="w-full mt-2" onchange="document.getElementById('mataPelajaranInput').value = this.value"></select>
+            </div>
+            <div class="form-group">
+                <label for="namaPencerap">Nama Pencerap:</label>
+                <input type="text" id="namaPencerap" class="w-full" placeholder="Nama Pencerap">
+            </div>
+            <div class="form-group">
+                <label for="jawatanPencerap">Jawatan Pencerap:</label>
+                <input type="text" id="jawatanPencerap" class="w-full" placeholder="Jawatan Pencerap">
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL UNTUK TAMBAH MAKLUMAT -->
+    <div id="addModal" class="modal hidden">
+        <div class="modal-content">
+            <h4 class="text-lg font-semibold mb-4">Tambah <span id="modalTitle"></span></h4>
+            <input type="text" id="modalInput" class="w-full p-2 border rounded-md mb-4" placeholder="Masukkan nama (huruf besar)">
+            <div class="flex justify-end space-x-2">
+                <button class="bg-gray-400 text-white px-4 py-2 rounded-md" onclick="hideModal()">Batal</button>
+                <button class="bg-blue-500 text-white px-4 py-2 rounded-md" onclick="addAndSelectValue()">Tambah</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BAHAGIAN PENGISIAN MARKAH -->
+    <div class="section">
+        <h3 class="text-xl font-semibold mb-2">Elemen Penilaian</h3>
+        <p class="text-sm text-gray-600 mb-4">Sila isikan skor (0-4) mengikut rubrik yang disediakan.</p>
+        <table class="rubric-table">
+            <thead>
+                <tr>
+                    <th class="w-1/2">Elemen/Sub-elemen</th>
+                    <th class="w-1/6">Skor</th>
+                    <th class="w-1/3">Rubrik Pengisian</th>
+                </tr>
+            </thead>
+            <tbody id="rubricBody">
+                <!-- Kandungan jadual akan dijanakan oleh JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- BAHAGIAN BUTANG TINDAKAN -->
+    <div class="button-group">
+        <button class="btn-save" onclick="saveData()">Simpan Data</button>
+        <button class="btn-pdf" onclick="generatePDF()">Jana Laporan PDF</button>
+        <button class="btn-graph" onclick="showGraph()">Graf Analisa</button>
+    </div>
+
+    <!-- GRAF ANALISA -->
+    <div id="graphContainer" class="section hidden" style="text-align: center; margin-top: 2rem;">
+        <h3 class="text-xl font-semibold mb-4">Graf Analisa Markah</h3>
+        <canvas id="myChart" class="bg-white p-4 rounded-lg shadow-md"></canvas>
+    </div>
+
+    <div class="footer">
+        Hak milik terpelihara: En Yusizrahisham Abdul Latif, Guru Besar
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+    // Data untuk rubrik dan maklumat guru
+    const sectionsData = {
+        "4.1.1": {
+            title: "ASPEK 4.1 : GURU SEBAGAI PERANCANG",
+            elements: [
+                {
+                    name: "a) menyediakan RPH yang mengandungi objektif yang boleh diukur dan aktiviti pembelajaran yang sesuai",
+                    rubric: {
+                        4: "mengikut pelbagai aras keupayaan murid, mengikut peruntukan masa yang ditetapkan, dengan mematuhi arahan yang berkuat kuasa/ketetapan kurikulum",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "b) menentukan kaedah pentaksiran",
+                    rubric: {
+                        4: "mengikut pelbagai aras keupayaan murid, mengikut peruntukan masa yang ditetapkan, dengan mematuhi arahan yang berkuat kuasa/ketetapan kurikulum",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "c) menyediakan ABM/BBM/BBB/TMK",
+                    rubric: {
+                        4: "mengikut pelbagai aras keupayaan murid, mengikut peruntukan masa yang ditetapkan, dengan mematuhi arahan yang berkuat kuasa/ketetapan kurikulum",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                }
+            ]
+        },
+        "4.2.1": {
+            title: "ASPEK 4.2 : GURU SEBAGAI PENGAWAL",
+            elements: [
+                {
+                    name: "a) mengelola isi pelajaran/skop pembelajaran yang dirancang",
+                    rubric: {
+                        4: "dengan menepati objektif pembelajaran, mengikut pelbagai aras keupayaan murid/pembelajaran terbeza, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "b) mengelola masa PdP selaras dengan aktiviti pembelajaran",
+                    rubric: {
+                        4: "dengan menepati objektif pembelajaran, mengikut pelbagai aras keupayaan murid/pembelajaran terbeza, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "c) memberi peluang kepada penyertaan aktif murid",
+                    rubric: {
+                        4: "dengan menepati objektif pembelajaran, mengikut pelbagai aras keupayaan murid/pembelajaran terbeza, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                }
+            ]
+        },
+        "4.2.2": {
+            title: "ASPEK 4.2 : GURU SEBAGAI PENGAWAL",
+            elements: [
+                {
+                    name: "a) mengawasi komunikasi murid dalam PdPc",
+                    rubric: {
+                        4: "secara berhemah/mengikut kesesuaian, secara menyeluruh meliputi semua murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "b) mengawasi perlakuan murid dalam PdPc",
+                    rubric: {
+                        4: "secara berhemah/mengikut kesesuaian, secara menyeluruh meliputi semua murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "c) menyusun atur kedudukan murid",
+                    rubric: {
+                        4: "secara berhemah/mengikut kesesuaian, secara menyeluruh meliputi semua murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "d) melaksanakan aktiviti pembelajaran yang menyeronokkan",
+                    rubric: {
+                        4: "secara berhemah/mengikut kesesuaian, secara menyeluruh meliputi semua murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                }
+            ]
+        },
+        "4.3.1": {
+            title: "ASPEK 4.3 : GURU SEBAGAI PEMBIMBING",
+            elements: [
+                {
+                    name: "a) memberi tunjuk ajar/tunjuk cara/panduan menguasai isi pelajaran/konsep/fakta berkaitan pelajaran",
+                    rubric: {
+                        4: "mengikut keperluan/pelbagai aras keupayaan murid, dengan betul dan tepat, secara berhemah, bersungguh-sungguh",
+                        3: "dengan mengambil kira mana-mana tiga (3) perkara",
+                        2: "dengan mengambil kira mana-mana dua (2) perkara",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "b) memandu murid membuat keputusan dan menyelesaikan masalah dalam aktiviti pembelajaran",
+                    rubric: {
+                        4: "mengikut keperluan/pelbagai aras keupayaan murid, dengan betul dan tepat, secara berhemah, bersungguh-sungguh",
+                        3: "dengan mengambil kira mana-mana tiga (3) perkara",
+                        2: "dengan mengambil kira mana-mana dua (2) perkara",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "c) memandu murid menggunakan/memanfaatkan sumber pendidikan berkaitan pelajaran",
+                    rubric: {
+                        4: "mengikut keperluan/pelbagai aras keupayaan murid, dengan betul dan tepat, secara berhemah, bersungguh-sungguh",
+                        3: "dengan mengambil kira mana-mana tiga (3) perkara",
+                        2: "dengan mengambil kira mana-mana dua (2) perkara",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "d) menggabung/merentas/mengaitkan isi pelajaran dengan tajuk/unit/tema/nilai/kemahiran/mata pelajaran lain dalam aktiviti pembelajaran",
+                    rubric: {
+                        4: "mengikut keperluan/pelbagai aras keupayaan murid, dengan betul dan tepat, secara berhemah, bersungguh-sungguh",
+                        3: "dengan mengambil kira mana-mana tiga (3) perkara",
+                        2: "dengan mengambil kira mana-mana dua (2) perkara",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                }
+            ]
+        },
+        "4.4.1": {
+            title: "ASPEK 4.4 : GURU SEBAGAI PENDORONG (MINDA)",
+            elements: [
+                {
+                    name: "a) merangsang murid berkomunikasi",
+                    rubric: {
+                        4: "berdasarkan objektif pelajaran, mengikut pelbagai aras keupayaan murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "b) merangsang murid berkolaboratif dalam aktiviti pembelajaran",
+                    rubric: {
+                        4: "berdasarkan objektif pelajaran, mengikut pelbagai aras keupayaan murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "c) mengemukakan soalan yang menjurus ke arah pemikiran kritis dan kreatif",
+                    rubric: {
+                        4: "berdasarkan objektif pelajaran, mengikut pelbagai aras keupayaan murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "d) merangsang murid membuat keputusan dan menyelesaikan masalah",
+                    rubric: {
+                        4: "berdasarkan objektif pelajaran, mengikut pelbagai aras keupayaan murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "e) mewujudkan peluang untuk murid memimpin",
+                    rubric: {
+                        4: "berdasarkan objektif pelajaran, mengikut pelbagai aras keupayaan murid, secara berterusan",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "f) menggalakkan murid mengemukakan soalan berkaitan isi pelajaran",
+                    rubric: {
+                        4: "berdasarkan objektif pelajaran, mengikut pelbagai aras keupayaan murid, secara berterusan",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "g) menggalakkan murid memperoleh pengetahuan dan kemahiran secara kendiri",
+                    rubric: {
+                        4: "berdasarkan objektif pelajaran, mengikut pelbagai aras keupayaan murid, secara berterusan",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                }
+            ]
+        },
+        "4.4.2": {
+            title: "ASPEK 4.4 : GURU SEBAGAI PENDORONG (EMOSI)",
+            elements: [
+                {
+                    name: "a) memberi pujian/galakan terhadap perlakuan positif",
+                    rubric: {
+                        4: "secara berhemah, secara menyeluruh meliputi semua murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "b) memberi penghargaan terhadap hasil kerja/idea yang bernas",
+                    rubric: {
+                        4: "secara berhemah, secara menyeluruh meliputi semua murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "c) memberi keyakinan dalam mengemukakan soalan/memberi respons",
+                    rubric: {
+                        4: "mengikut kesesuaian, secara menyeluruh meliputi semua murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "d) prihatin terhadap keperluan murid",
+                    rubric: {
+                        4: "secara berhemah, secara menyeluruh meliputi semua murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira perkara (i) dan (ii) atau perkara (i) dan (iii)",
+                        2: "dengan mengambil kira perkara (ii) dan (iii)",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                }
+            ]
+        },
+        "4.5.1": {
+            title: "ASPEK 4.5 : GURU SEBAGAI PENILAI",
+            elements: [
+                {
+                    name: "a) menggunakan pelbagai kaedah pentaksiran dalam PdPc",
+                    rubric: {
+                        4: "berdasarkan objektif pelajaran, mengikut arahan pelaksanaan pentaksiran yang berkuat kuasa /ketetapan kurikulum, secara menyeluruh kepada semua murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira mana-mana tiga (3) perkara",
+                        2: "dengan mengambil kira mana-mana dua (2) perkara",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "b) menjalankan aktiviti pemulihan/pengayaan selaras dengan objektif pelajaran",
+                    rubric: {
+                        4: "berdasarkan objektif pelajaran, mengikut arahan pelaksanaan pentaksiran yang berkuat kuasa /ketetapan kurikulum, secara menyeluruh kepada semua murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira mana-mana tiga (3) perkara",
+                        2: "dengan mengambil kira mana-mana dua (2) perkara",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "c) memberi latihan/tugasan berkaitan pelajaran",
+                    rubric: {
+                        4: "berdasarkan objektif pelajaran, mengikut ketetapan kurikulum, secara menyeluruh dari segi kecukupan dan kecakupan, dari semasa ke semasa",
+                        3: "dengan mengambil kira mana-mana tiga (3) perkara",
+                        2: "dengan mengambil kira mana-mana dua (2) perkara",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "d) membuat refleksi PdPc",
+                    rubric: {
+                        4: "berdasarkan objektif pelajaran, mengikut arahan pelaksanaan pentaksiran yang berkuat kuasa /ketetapan kurikulum, secara menyeluruh kepada semua murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira mana-mana tiga (3) perkara",
+                        2: "dengan mengambil kira mana-mana dua (2) perkara",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                },
+                {
+                    name: "e) menyemak/menilai hasil kerja/gerak kerja/latihan/tugasan",
+                    rubric: {
+                        4: "berdasarkan objektif pelajaran, mengikut ketetapan kurikulum, secara menyeluruh kepada semua murid, dari semasa ke semasa",
+                        3: "dengan mengambil kira mana-mana tiga (3) perkara",
+                        2: "dengan mengambil kira mana-mana dua (2) perkara",
+                        1: "dengan mengambil kira mana-mana satu (1) perkara",
+                        0: "tidak mengambil kira mana-mana perkara"
+                    }
+                }
+            ]
+        },
+        "4.6.1": {
+            title: "ASPEK 4.6 : MURID SEBAGAI PEMBELAJAR AKTIF",
+            elements: [
+                {
+                    name: "a) memberi respons berkaitan isi pelajaran",
+                    rubric: {
+                        4: "dengan pelibatan 90% hingga 100% murid, selaras dengan objektif pelajaran, dengan yakin, secara berhemah/saling menghormati/bersungguh-sungguh",
+                        3: "dengan pelibatan 80% hingga 89% murid, dengan memenuhi sekurang-kurangnya dua (2) daripada perkara (ii), (iii) atau (iv)",
+                        2: "dengan pelibatan 50% hingga 79% murid, dengan memenuhi sekurang-kurangnya satu (1) daripada perkara (ii), (iii) atau (iv)",
+                        1: "dengan pelibatan 1% hingga 49% murid",
+                        0: "tidak memenuhi mana-mana perkara"
+                    }
+                },
+                {
+                    name: "b) berkomunikasi secara berkesan",
+                    rubric: {
+                        4: "dengan pelibatan 50% hingga 100% murid, selaras dengan objektif pelajaran, dengan yakin, secara berhemah/saling menghormati/bersungguh-sungguh",
+                        3: "dengan pelibatan 25% hingga 49% murid, dengan memenuhi sekurang-kurangnya dua (2) daripada perkara (ii), (iii) atau (iv)",
+                        2: "dengan pelibatan 10% hingga 24% murid, dengan memenuhi sekurang-kurangnya satu (1) daripada perkara (ii), (iii) atau (iv)",
+                        1: "dengan pelibatan kurang daripada 10% murid",
+                        0: "tidak memenuhi mana-mana perkara"
+                    }
+                },
+                {
+                    name: "c) melaksanakan aktiviti pembelajaran secara kolaboratif",
+                    rubric: {
+                        4: "dengan pelibatan 50% hingga 100% murid, selaras dengan objektif pelajaran, dengan yakin, secara berhemah/saling menghormati/bersungguh-sungguh",
+                        3: "dengan pelibatan 25% hingga 49% murid, dengan memenuhi sekurang-kurangnya dua (2) daripada perkara (ii), (iii) atau (iv)",
+                        2: "dengan pelibatan 10% hingga 24% murid, dengan memenuhi sekurang-kurangnya satu (1) daripada perkara (ii), (iii) atau (iv)",
+                        1: "dengan pelibatan kurang daripada 10% murid",
+                        0: "tidak memenuhi mana-mana perkara"
+                    }
+                },
+                {
+                    name: "d) berpemikiran kritis dan kreatif",
+                    rubric: {
+                        4: "dengan pelibatan 50% hingga 100% murid, selaras dengan objektif pelajaran, dengan yakin, secara berhemah/saling menghormati/bersungguh-sungguh",
+                        3: "dengan pelibatan 25% hingga 49% murid, dengan memenuhi sekurang-kurangnya dua (2) daripada perkara (ii), (iii) atau (iv)",
+                        2: "dengan pelibatan 10% hingga 24% murid, dengan memenuhi sekurang-kurangnya satu (1) daripada perkara (ii), (iii) atau (iv)",
+                        1: "dengan pelibatan kurang daripada 10% murid",
+                        0: "tidak memenuhi mana-mana perkara"
+                    }
+                },
+                {
+                    name: "e) mengemukakan soalan berkaitan isi pelajaran",
+                    rubric: {
+                        4: "dengan pelibatan 50% hingga 100% murid, selaras dengan objektif pelajaran, dengan yakin, secara berhemah/saling menghormati/bersungguh-sungguh",
+                        3: "dengan pelibatan 25% hingga 49% murid, dengan memenuhi sekurang-kurangnya dua (2) daripada perkara (ii), (iii) atau (iv)",
+                        2: "dengan pelibatan 10% hingga 24% murid, dengan memenuhi sekurang-kurangnya satu (1) daripada perkara (ii), (iii) atau (iv)",
+                        1: "dengan pelibatan kurang daripada 10% murid",
+                        0: "tidak memenuhi mana-mana perkara"
+                    }
+                },
+                {
+                    name: "f) mengaitkan isi pelajaran dengan kehidupan murid/isu lokal/global",
+                    rubric: {
+                        4: "dengan pelibatan 50% hingga 100% murid, selaras dengan objektif pelajaran, dengan yakin, secara berhemah/saling menghormati/bersungguh-sungguh",
+                        3: "dengan pelibatan 25% hingga 49% murid, dengan memenuhi sekurang-kurangnya dua (2) daripada perkara (ii), (iii) atau (iv)",
+                        2: "dengan pelibatan 10% hingga 24% murid, dengan memenuhi sekurang-kurangnya satu (1) daripada perkara (ii), (iii) atau (iv)",
+                        1: "dengan pelibatan kurang daripada 10% murid",
+                        0: "tidak memenuhi mana-mana perkara"
+                    }
+                },
+                {
+                    name: "g) membuat keputusan/menyelesaikan masalah berkaitan aktiviti pembelajaran",
+                    rubric: {
+                        4: "dengan pelibatan 50% hingga 100% murid, selaras dengan objektif pelajaran, dengan yakin, secara berhemah/saling menghormati/bersungguh-sungguh",
+                        3: "dengan pelibatan 25% hingga 49% murid, dengan memenuhi sekurang-kurangnya dua (2) daripada perkara (ii), (iii) atau (iv)",
+                        2: "dengan pelibatan 10% hingga 24% murid, dengan memenuhi sekurang-kurangnya satu (1) daripada perkara (ii), (iii) atau (iv)",
+                        1: "dengan pelibatan kurang daripada 10% murid",
+                        0: "tidak memenuhi mana-mana perkara"
+                    }
+                }
+            ]
+        }
+    };
+    
+    let modalFor = '';
+    const dataLists = {
+        namaGuru: [],
+        kelas: [],
+        mataPelajaran: []
+    };
+    
+    // Fungsi untuk memaparkan modal
+    function showModal(type) {
+        modalFor = type;
+        document.getElementById('modalTitle').textContent = type === 'namaGuru' ? 'Nama Guru' : type === 'kelas' ? 'Kelas' : 'Mata Pelajaran';
+        document.getElementById('addModal').classList.remove('hidden');
+    }
+
+    // Fungsi untuk menyembunyikan modal
+    function hideModal() {
+        document.getElementById('addModal').classList.add('hidden');
+    }
+
+    // Fungsi untuk menambah nilai dan memilihnya dalam dropdown
+    function addAndSelectValue() {
+        const inputElement = document.getElementById('modalInput');
+        let value = inputElement.value.toUpperCase();
+        if (value) {
+            if (!dataLists[modalFor].includes(value)) {
+                dataLists[modalFor].push(value);
+            }
+            populateDropdown(modalFor, value);
+            document.getElementById(modalFor + 'Input').value = value;
+            inputElement.value = '';
+            hideModal();
+        } else {
+            alert('Sila masukkan nilai.');
+        }
+    }
+
+    // Fungsi untuk mengisi dropdown
+    function populateDropdown(type, selectedValue = null) {
+        const dropdown = document.getElementById(type + 'Dropdown');
+        dropdown.innerHTML = '';
+        dataLists[type].sort().forEach(item => {
+            const option = document.createElement('option');
+            option.value = item;
+            option.textContent = item;
+            if (item === selectedValue) {
+                option.selected = true;
+            }
+            dropdown.appendChild(option);
+        });
+    }
+
+    // Fungsi untuk menjana jadual dari data rubrik
+    function generateRubricTable() {
+        const tbody = document.getElementById('rubricBody');
+        tbody.innerHTML = '';
+        let sectionCounter = 0;
+        
+        for (const sectionId in sectionsData) {
+            const section = sectionsData[sectionId];
+            const sectionRow = document.createElement('tr');
+            sectionRow.innerHTML = `<td colspan="3" class="bg-gray-200 font-bold">${section.title}</td>`;
+            tbody.appendChild(sectionRow);
+            
+            section.elements.forEach((el, index) => {
+                const row = document.createElement('tr');
+                const rubricHtml = Object.keys(el.rubric).map(score => 
+                    `**Skor ${score}:** ${el.rubric[score]}`
+                ).join('<br>');
+                
+                row.innerHTML = `
+                    <td>&nbsp;&nbsp;&nbsp;&nbsp;*${el.name}*</td>
+                    <td class="text-center"><input type="number" class="score-input p-2 border rounded-md" data-section="${sectionId}" data-element-index="${index}" min="0" max="4" value=""></td>
+                    <td>${rubricHtml}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+    }
+
+    // Fungsi untuk menyimpan data (log ke konsol sahaja)
+    function saveData() {
+        const formData = {
+            tahun: document.getElementById('tahun').value,
+            fasa: document.getElementById('fasa').value,
+            tarikh: document.getElementById('tarikh').value,
+            namaGuru: document.getElementById('namaGuruInput').value,
+            noKP: document.getElementById('noKP').value,
+            kelas: document.getElementById('kelasInput').value,
+            mataPelajaran: document.getElementById('mataPelajaranInput').value,
+            namaPencerap: document.getElementById('namaPencerap').value,
+            jawatanPencerap: document.getElementById('jawatanPencerap').value,
+        };
+
+        const scores = {};
+        document.querySelectorAll('.score-input').forEach(input => {
+            const section = input.dataset.section;
+            const elementIndex = input.dataset.element-index;
+            if (!scores[section]) {
+                scores[section] = [];
+            }
+            scores[section][elementIndex] = parseInt(input.value) || 0;
+        });
+        
+        console.log("Data Maklumat Guru:", formData);
+        console.log("Skor Penilaian:", scores);
+        alert('Data telah disimpan. Sila rujuk Konsol Pembangun (F12) untuk maklumat yang disimpan.');
+    }
+
+    // Fungsi untuk memaparkan graf
+    let myChart = null;
+    function showGraph() {
+        const graphContainer = document.getElementById('graphContainer');
+        const canvas = document.getElementById('myChart');
+
+        // Toggle visibility
+        if (graphContainer.classList.contains('hidden')) {
+            graphContainer.classList.remove('hidden');
+            
+            const scores = {};
+            document.querySelectorAll('.score-input').forEach(input => {
+                const section = input.dataset.section;
+                if (!scores[section]) {
+                    scores[section] = [];
+                }
+                scores[section].push(parseInt(input.value) || 0);
+            });
+            
+            const labels = Object.values(sectionsData).map(s => s.title.replace("ASPEK", "ASPEK\n"));
+            const data = Object.keys(scores).map(key => {
+                const sum = scores[key].reduce((a, b) => a + b, 0);
+                const avg = sum / scores[key].length;
+                return avg;
+            });
+            
+            if (myChart) {
+                myChart.destroy();
+            }
+
+            myChart = new Chart(canvas, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Skor Purata',
+                        data: data,
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        borderWidth: 2,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: false
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 4,
+                            pointLabels: {
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.r !== null) {
+                                        label += context.parsed.r.toFixed(2);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        } else {
+            graphContainer.classList.add('hidden');
+        }
+    }
+
+    // Fungsi untuk menjana PDF
+    function generatePDF() {
+        // Tunjukkan graf sebelum menjana PDF
+        const graphWasHidden = document.getElementById('graphContainer').classList.contains('hidden');
+        if (graphWasHidden) {
+            showGraph();
+        }
+
+        const container = document.querySelector('.container');
+        const { jsPDF } = window.jspdf;
+
+        html2canvas(container, { scale: 2 }).then(canvas => {
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const imgWidth = 210; 
+            const pageHeight = 297;  
+            const imgHeight = canvas.height * imgWidth / canvas.width;
+            let heightLeft = imgHeight;
+            let position = 0;
+
+            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+
+            while (heightLeft >= 0) {
+                position = heightLeft - imgHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+            }
+
+            pdf.save('Laporan_Penilaian_PdPc.pdf');
+
+            // Sembunyikan semula graf jika ia asalnya tersembunyi
+            if (graphWasHidden) {
+                document.getElementById('graphContainer').classList.add('hidden');
+            }
+        });
+    }
+
+    // Inisialisasi aplikasi
+    window.onload = function() {
+        generateRubricTable();
+        document.getElementById('tarikh').valueAsDate = new Date();
+    };
+</script>
+
+</body>
+</html>
